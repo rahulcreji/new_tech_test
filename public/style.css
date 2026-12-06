@@ -313,6 +313,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .zoom-step-btn:active {
@@ -321,6 +322,7 @@ html, body {
 
 #zoom-slider {
   flex: 1;
+  min-width: 0;
   accent-color: var(--accent);
   cursor: pointer;
 }
@@ -331,36 +333,70 @@ html, body {
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
   .top-bar {
-    padding: 8px 14px 6px;
+    padding: 6px 14px 4px;
   }
 
-  .zoom-bar {
+  .pill-btn,
+  .status-pill,
+  .room-pill {
     padding: 5px 10px;
-    max-width: 320px;
+    font-size: 12px;
+  }
+
+  .remote-bottom-stack {
+    gap: 4px;
+    padding-bottom: env(safe-area-inset-bottom, 4px);
+  }
+
+  .remote-action-row {
+    flex-wrap: nowrap;
+    max-width: 640px;
+    gap: 8px;
+  }
+
+  .remote-action-row .zoom-bar {
+    padding: 4px 10px;
+    max-width: 340px;
+    min-width: 0;
+  }
+
+  .zoom-step-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 16px;
+  }
+
+  .submit-pill-btn {
+    padding: 7px 12px;
+    font-size: 12px;
   }
 
   .bottom-bar {
-    padding: 8px 20px 10px;
+    padding: 4px 20px 8px;
+    max-width: 440px;
   }
 
   .shutter-btn {
-    width: 60px;
-    height: 60px;
+    width: 56px;
+    height: 56px;
+    border-width: 3px;
   }
 
   .shutter-btn.small {
-    width: 54px;
-    height: 54px;
+    width: 50px;
+    height: 50px;
   }
 
   .circle-btn,
   .thumb-btn {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
   }
 }
 

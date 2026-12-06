@@ -331,14 +331,17 @@
     const videoTrack = localStream.getVideoTracks()[0];
     const caps = videoTrack?.getCapabilities ? videoTrack.getCapabilities() : {};
     if (caps.zoom) {
+      const minZoom = caps.zoom.min ?? 1;
+      const maxZoom = caps.zoom.max ?? 8;
+      const initialZoom = Math.min(maxZoom, Math.max(minZoom, 1));
       cameraZoomState = {
         hardware: true,
-        min: caps.zoom.min ?? 1,
-        max: caps.zoom.max ?? 8,
+        min: minZoom,
+        max: maxZoom,
         step: caps.zoom.step ?? 0.1,
-        value: caps.zoom.min ?? 1,
+        value: initialZoom,
       };
-      await applyCameraZoom(cameraZoomState.min);
+      await applyCameraZoom(initialZoom);
     } else {
       cameraZoomState = { hardware: false, min: 1, max: 4, step: 0.1, value: 1 };
     }
@@ -848,6 +851,9 @@
 
   cameraLocalSnapBtn.addEventListener("click", captureAndSendPhoto);
   remoteSnapBtn.addEventListener("click", triggerRemoteSnap);
+
+  window.addEventListener("resize", applyRemoteVideoTransform);
+  window.addEventListener("orientationchange", applyRemoteVideoTransform);
 
   zoomSlider.addEventListener("input", () => sendRemoteZoom(zoomSlider.value));
   zoomInBtn.addEventListener("click", () => sendRemoteZoom(Number(zoomSlider.value) + 0.5));
