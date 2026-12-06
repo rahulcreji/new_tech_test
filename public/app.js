@@ -34,6 +34,7 @@
   const remoteStatus = document.getElementById("remote-status");
   const remoteRoomBadge = document.getElementById("remote-room-badge");
   const remoteExitBtn = document.getElementById("remote-exit-btn");
+  const remoteLensBtn = document.getElementById("remote-lens-btn");
   const remoteRotateBtn = document.getElementById("remote-rotate-btn");
   const remoteSnapBtn = document.getElementById("remote-snap-btn");
   const timerBtn = document.getElementById("timer-btn");
@@ -310,25 +311,46 @@
     }
   }
 
+  let availableCameras = [];
+  let activeCameraIndex = 0;
+  let selectedDeviceId = null;
+
   // ================= CAMERA ROLE =================
-  async function startCameraStream() {
+  async function startCameraStream(useDeviceId = false) {
     if (localStream) {
       localStream.getTracks().forEach((t) => t.stop());
     }
+    const videoConstraints = {
+      aspectRatio: { ideal: 4 / 3 },
+      width: { ideal: 1600 },
+      height: { ideal: 1200 },
+    };
+    if (useDeviceId && selectedDeviceId) {
+      videoConstraints.deviceId = { exact: selectedDeviceId };
+    } else {
+      videoConstraints.facingMode = { ideal: facingMode };
+    }
     localStream = await navigator.mediaDevices.getUserMedia({
-      video: {
-        facingMode: { ideal: facingMode },
-        aspectRatio: { ideal: 4 / 3 },
-        width: { ideal: 1600 },
-        height: { ideal: 1200 },
-      },
+      video: videoConstraints,
       audio: false,
     });
     cameraVideo.srcObject = localStream;
     applyCameraPreviewTransform();
 
-    // Detect hardware zoom capabilities (supported on Pixel 8 Android Chrome)
+    // Enumerate available camera lenses (e.g. main 1x, ultrawide 0.5x, front)
     const videoTrack = localStream.getVideoTracks()[0];
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      availableCameras = devices.filter((d) => d.kind === "videoinput");
+      const activeId = videoTrack?.getSettings ? videoTrack.getSettings().deviceId : null;
+      const foundIdx = availableCameras.findIndex((d) => d.deviceId === activeId);
+      if (foundIdx >= 0) activeCameraIndex = foundIdx;
+    } catch {
+      availableCameras = [];
+    }
+    sendCameraList();
+
+    // Detect hardware zoom capabilities (supported on Pixel 8 Android Chrome)
     const caps = videoTrack?.getCapabilities ? videoTrack.getCapabilities() : {};
     if (caps.zoom) {
       const minZoom = caps.zoom.min ?? 1;
@@ -367,6 +389,30 @@
       dataChannel.send(JSON.stringify(payload));
     } else {
       sendSignal(payload);
+    }
+  }
+
+  function sendCameraList() {
+    const payload = {
+      type: "camera-list",
+      count: availableCameras.length,
+      index: activeCameraIndex,
+    };
+    if (dataChannel && dataChannel.readyState === "open") {
+      dataChannel.send(JSON.stringify(payload));
+    } else {
+      sendSignal(payload);
+    }
+  }
+
+  async function switchCameraLens() {
+    if (availableCameras.length <= 1) return;
+    activeCameraIndex = (activeCameraIndex + 1) % availableCameras.length;
+    selectedDeviceId = availableCameras[activeCameraIndex].deviceId;
+    try {
+      await startCameraStream(true);
+    } catch {
+      showToast("Could not switch lens");
     }
   }
 
@@ -423,6 +469,7 @@
     dc.onopen = () => {
       setCameraStatus("Live with remote", "live");
       sendZoomCaps();
+      sendCameraList();
     };
     dc.onmessage = (event) => {
       if (typeof event.data !== "string") return;
@@ -434,6 +481,8 @@
           applyCameraZoom(msg.value);
         } else if (msg.type === "rotate") {
           captureRotationAngle = Number(msg.angle) || 0;
+        } else if (msg.type === "switch-lens") {
+          switchCameraLens();
         }
       } catch {
         // Ignore malformed messages
@@ -458,6 +507,8 @@
       await flushIceCandidates();
     } else if (msg.type === "zoom-caps") {
       applyRemoteZoomCaps(msg);
+    } else if (msg.type === "camera-list") {
+      applyRemoteCameraList(msg);
     } else if (msg.type === "ice") {
       if (pc && pc.remoteDescription) {
         await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
@@ -471,6 +522,8 @@
       applyCameraZoom(msg.value);
     } else if (msg.type === "rotate") {
       captureRotationAngle = Number(msg.angle) || 0;
+    } else if (msg.type === "switch-lens") {
+      switchCameraLens();
     }
   }
 
@@ -662,6 +715,8 @@
         const msg = JSON.parse(event.data);
         if (msg.type === "zoom-caps") {
           applyRemoteZoomCaps(msg);
+        } else if (msg.type === "camera-list") {
+          applyRemoteCameraList(msg);
         } else if (msg.type === "photo-start") {
           incomingPhotoChunks = { chunks: [], filename: msg.filename || "live-shutter.jpg" };
         } else if (msg.type === "photo-end" && incomingPhotoChunks) {
@@ -712,6 +767,8 @@
       sendSignal({ type: "answer", sdp: pc.localDescription });
     } else if (msg.type === "zoom-caps") {
       applyRemoteZoomCaps(msg);
+    } else if (msg.type === "camera-list") {
+      applyRemoteCameraList(msg);
     } else if (msg.type === "ice") {
       if (pc && pc.remoteDescription) {
         await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
@@ -827,6 +884,26 @@
   cameraExitBtn.addEventListener("click", exitToLobby);
   remoteExitBtn.addEventListener("click", exitToLobby);
 
+  function applyRemoteCameraList(msg) {
+    const count = Number(msg.count) || 1;
+    const idx = Number(msg.index) || 0;
+    if (count > 1) {
+      remoteLensBtn.textContent = `📷 ${idx + 1}/${count}`;
+      remoteLensBtn.classList.remove("hidden");
+    } else {
+      remoteLensBtn.classList.add("hidden");
+    }
+  }
+
+  remoteLensBtn.addEventListener("click", () => {
+    const payload = { type: "switch-lens" };
+    if (dataChannel && dataChannel.readyState === "open") {
+      dataChannel.send(JSON.stringify(payload));
+    } else {
+      sendSignal(payload);
+    }
+  });
+
   remoteRotateBtn.addEventListener("click", () => {
     remoteRotation = (remoteRotation + 90) % 360;
     applyRemoteVideoTransform();
@@ -841,6 +918,7 @@
 
   flipCameraBtn.addEventListener("click", async () => {
     facingMode = facingMode === "environment" ? "user" : "environment";
+    selectedDeviceId = null;
     try {
       await startCameraStream();
     } catch {

@@ -7,7 +7,7 @@
     content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0d12" />
   <title>Live Shutter — Remote Camera</title>
-  <link rel="stylesheet" href="/style.css?v=9" />
+  <link rel="stylesheet" href="/style.css?v=10" />
 </head>
 
 <body>
@@ -87,6 +87,7 @@
         <span id="remote-status">Connecting…</span>
       </div>
       <div class="top-actions">
+        <button id="remote-lens-btn" type="button" class="pill-btn hidden" title="Switch camera lens (main / ultrawide)">📷 1/1</button>
         <button id="remote-rotate-btn" type="button" class="pill-btn" title="Rotate view 90°">⟳</button>
         <div class="room-pill" id="remote-room-badge">ROOM</div>
       </div>
@@ -179,7 +180,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="/app.js?v=9"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 
 </html>
