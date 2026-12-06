@@ -33,10 +33,9 @@ const MIME_TYPES = {
 };
 
 const DEFAULT_PROMPT =
-  "Based on the images find the answer for the question. " +
-  "This is for a Claude certificate course for students. " +
-  "Provide the exact answer clearly first, followed by a concise explanation. " +
-  "Use web search if needed to verify up-to-date Anthropic/Claude API, SDK, or course details.";
+  "Look at the image(s) and identify which option is correct for the question. " +
+  "Reply with ONLY the correct option (e.g., A, B, C, or D) and nothing else. " +
+  "Do not include any explanation, reasoning, or extra text.";
 
 function readJsonBody(req, maxBytes = 25 * 1024 * 1024) {
   return new Promise((resolve, reject) => {
