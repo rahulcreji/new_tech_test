@@ -337,10 +337,6 @@ html, body {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
-  .stage-view video {
-    object-fit: cover;
-  }
-
   .top-bar {
     padding: 6px 14px 4px;
   }

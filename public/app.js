@@ -333,15 +333,14 @@
     if (caps.zoom) {
       const minZoom = caps.zoom.min ?? 1;
       const maxZoom = caps.zoom.max ?? 8;
-      const initialZoom = Math.min(maxZoom, Math.max(minZoom, 1));
       cameraZoomState = {
         hardware: true,
         min: minZoom,
         max: maxZoom,
         step: caps.zoom.step ?? 0.1,
-        value: initialZoom,
+        value: minZoom,
       };
-      await applyCameraZoom(initialZoom);
+      await applyCameraZoom(minZoom);
     } else {
       cameraZoomState = { hardware: false, min: 1, max: 4, step: 0.1, value: 1 };
     }
