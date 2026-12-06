@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Certified Architect – Foundations (CCAR-F) | Mock Exam</title>
+  <link rel="stylesheet" href="/exam.css?v=1" />
+</head>
+
+<body>
+  <!-- =========================================================
+       1. PRE-EXAM WELCOME & INSTRUCTIONS SCREEN (Pearson VUE style)
+       ========================================================= -->
+  <section id="welcome-screen" class="screen active">
+    <header class="pv-topbar">
+      <div class="pv-topbar-left">
+        <span class="pv-logo-badge">CCAR-F</span>
+        <span class="pv-exam-title">Claude Certified Architect – Foundations (Practice UI)</span>
+      </div>
+      <div class="pv-topbar-right">
+        <span class="pv-pill">Mock Exam · 20 Questions</span>
+      </div>
+    </header>
+
+    <main class="welcome-container">
+      <div class="welcome-card">
+        <div class="welcome-header">
+          <div>
+            <p class="eyebrow">Anthropic Certification · Exam UI Simulator</p>
+            <h1>Claude Certified Architect – Foundations</h1>
+            <p class="lead">
+              Experience a Pearson VUE–style testing interface with 20 original scenario-based questions
+              mapped to the official CCAR-F exam domains.
+            </p>
+          </div>
+        </div>
+
+        <div class="exam-specs-grid">
+          <div class="spec-box">
+            <span class="spec-label">Questions</span>
+            <span class="spec-value">20</span>
+            <span class="spec-sub">Official exam: 60</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Time Limit</span>
+            <span class="spec-value">40 min</span>
+            <span class="spec-sub">Official exam: 120 min</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Passing Score</span>
+            <span class="spec-value">720 / 1000</span>
+            <span class="spec-sub">Scaled score (100–1000)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">Question Style</span>
+            <span class="spec-value">Scenario MCQ</span>
+            <span class="spec-sub">Single best answer</span>
+          </div>
+        </div>
+
+        <div class="domains-panel">
+          <h2>Official Exam Domains Covered</h2>
+          <div class="domain-list">
+            <div class="domain-row">
+              <span>1. Agentic Architecture &amp; Orchestration</span>
+              <span class="domain-weight">27% (5 Qs)</span>
+            </div>
+            <div class="domain-row">
+              <span>2. Claude Code Configuration &amp; Workflows</span>
+              <span class="domain-weight">20% (4 Qs)</span>
+            </div>
+            <div class="domain-row">
+              <span>3. Prompt Engineering &amp; Structured Output</span>
+              <span class="domain-weight">20% (4 Qs)</span>
+            </div>
+            <div class="domain-row">
+              <span>4. Tool Design &amp; MCP Integration</span>
+              <span class="domain-weight">18% (4 Qs)</span>
+            </div>
+            <div class="domain-row">
+              <span>5. Context Management &amp; Reliability</span>
+              <span class="domain-weight">15% (3 Qs)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-selector">
+          <h2>Select Mode</h2>
+          <div class="mode-options">
+            <label class="mode-card">
+              <input type="radio" name="exam-mode" value="exam" checked />
+              <div>
+                <strong>Exam Simulation Mode (Pearson VUE Style)</strong>
+                <p>40-minute countdown timer, Flag for Review, Strikethrough, Scratchpad, Item Review screen, and full score report at the end.</p>
+              </div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="exam-mode" value="practice" />
+              <div>
+                <strong>Study / Practice Mode</strong>
+                <p>No timer pressure. Check the answer and architectural explanation immediately on each question.</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="tips-box">
+          <strong>Exam UI Controls:</strong>
+          <ul>
+            <li><strong>Flag for Review:</strong> Mark uncertain questions to revisit from the Navigator or Item Review screen.</li>
+            <li><strong>Strikethrough:</strong> Click the <code>S̶</code> icon (or right-click any option) to cross out eliminated choices.</li>
+            <li><strong>Scratchpad:</strong> Open a built-in notepad anytime from the top bar to jot down architectural notes.</li>
+          </ul>
+        </div>
+
+        <div class="welcome-actions">
+          <button id="start-exam-btn" type="button" class="btn btn-primary btn-lg">
+            Begin Exam →
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       2. ACTIVE EXAM SCREEN
+       ========================================================= -->
+  <section id="exam-screen" class="screen">
+    <!-- Top Pearson VUE Style Header -->
+    <header class="pv-topbar">
+      <div class="pv-topbar-left">
+        <span class="pv-logo-badge">CCAR-F</span>
+        <span class="pv-exam-title">Claude Certified Architect – Foundations</span>
+      </div>
+      <div class="pv-topbar-right">
+        <div id="timer-box" class="pv-timer" title="Click to toggle timer visibility">
+          <span class="timer-icon">⏱</span>
+          <span id="timer-label">Time Remaining:</span>
+          <strong id="timer-display">40:00</strong>
+        </div>
+        <div class="pv-q-counter">
+          Question <strong id="q-current-num">1</strong> of <strong>20</strong>
+        </div>
+        <button id="scratchpad-btn" type="button" class="pv-top-btn" title="Open Scratchpad">
+          📝 Scratchpad
+        </button>
+        <button id="end-exam-top-btn" type="button" class="pv-top-btn danger">
+          End Exam
+        </button>
+      </div>
+    </header>
+
+    <!-- Secondary Sub-Toolbar -->
+    <div class="pv-subbar">
+      <div class="pv-subbar-left">
+        <span id="domain-badge" class="domain-badge">Domain 1: Agentic Architecture</span>
+        <button id="flag-btn" type="button" class="subbar-btn" aria-pressed="false">
+          <span class="flag-icon">⚑</span> <span id="flag-btn-text">Flag for Review</span>
+        </button>
+      </div>
+      <div class="pv-subbar-right">
+        <div class="font-controls" aria-label="Text size">
+          <button id="font-dec-btn" type="button" class="subbar-btn" title="Decrease font size">A-</button>
+          <button id="font-inc-btn" type="button" class="subbar-btn" title="Increase font size">A+</button>
+        </div>
+        <button id="toggle-nav-btn" type="button" class="subbar-btn mobile-only">
+          ☰ Navigator
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Workspace: Question Pane + Right Navigator -->
+    <div class="exam-workspace">
+      <main id="question-pane" class="question-pane">
+        <div class="question-card">
+          <div class="question-meta">
+            <span id="q-id-label" class="q-id-label">Question 1</span>
+            <span id="q-mode-hint" class="q-hint">Select one answer. Right-click or use S̶ to strike out options.</span>
+          </div>
+
+          <div id="question-stem" class="question-stem"></div>
+
+          <div id="options-container" class="options-container" role="radiogroup" aria-label="Answer choices"></div>
+
+          <!-- Practice Mode Immediate Feedback -->
+          <div id="practice-controls" class="practice-controls hidden">
+            <button id="check-answer-btn" type="button" class="btn btn-secondary">Check Answer</button>
+          </div>
+          <div id="practice-feedback" class="practice-feedback hidden"></div>
+        </div>
+      </main>
+
+      <!-- Right Question Navigator -->
+      <aside id="navigator-pane" class="navigator-pane">
+        <div class="nav-header">
+          <h3>Question Navigator</h3>
+          <button id="close-nav-btn" type="button" class="close-nav-btn mobile-only">✕</button>
+        </div>
+
+        <div class="nav-filters">
+          <button type="button" class="nav-filter active" data-filter="all">All (20)</button>
+          <button type="button" class="nav-filter" data-filter="unanswered">Unanswered</button>
+          <button type="button" class="nav-filter" data-filter="flagged">Flagged</button>
+        </div>
+
+        <div id="nav-grid" class="nav-grid"></div>
+
+        <div class="nav-legend">
+          <span><i class="legend-dot current"></i> Current</span>
+          <span><i class="legend-dot answered"></i> Answered</span>
+          <span><i class="legend-dot unseen"></i> Unanswered</span>
+          <span><i class="legend-dot flagged"></i> Flagged</span>
+        </div>
+
+        <div class="nav-footer-stats">
+          <div>Answered: <strong id="stat-answered">0</strong> / 20</div>
+          <div>Flagged: <strong id="stat-flagged">0</strong></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <footer class="pv-bottombar">
+      <div class="pv-bottom-left">
+        <button id="prev-btn" type="button" class="btn btn-outline">← Previous</button>
+      </div>
+      <div class="pv-bottom-center">
+        <button id="review-screen-btn" type="button" class="btn btn-outline">Review All Items</button>
+      </div>
+      <div class="pv-bottom-right">
+        <button id="next-btn" type="button" class="btn btn-primary">Next →</button>
+      </div>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       3. ITEM REVIEW SCREEN (Before Final Submission)
+       ========================================================= -->
+  <section id="review-screen" class="screen">
+    <header class="pv-topbar">
+      <div class="pv-topbar-left">
+        <span class="pv-logo-badge">CCAR-F</span>
+        <span class="pv-exam-title">Item Review — Before Final Submission</span>
+      </div>
+      <div class="pv-topbar-right">
+        <div class="pv-timer">
+          <span class="timer-icon">⏱</span>
+          <strong id="review-timer-display">40:00</strong>
+        </div>
+      </div>
+    </header>
+
+    <main class="review-container">
+      <div class="review-card">
+        <div class="review-header">
+          <div>
+            <h2>Review Your Answers</h2>
+            <p id="review-summary-text" class="muted">Click any question row to return to that item.</p>
+          </div>
+          <div class="review-filter-group">
+            <button type="button" class="btn btn-sm btn-outline active" data-rfilter="all">All (20)</button>
+            <button type="button" class="btn btn-sm btn-outline" data-rfilter="unanswered">Unanswered</button>
+            <button type="button" class="btn btn-sm btn-outline" data-rfilter="flagged">Flagged</button>
+          </div>
+        </div>
+
+        <div class="review-table-wrap">
+          <table class="review-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Domain</th>
+                <th>Status</th>
+                <th>Selected</th>
+                <th>Flagged</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="review-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="review-actions">
+          <button id="back-to-exam-btn" type="button" class="btn btn-outline">← Return to Questions</button>
+          <button id="final-submit-btn" type="button" class="btn btn-primary">Submit Exam &amp; View Score</button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       4. SCORE REPORT & EXPLANATIONS SCREEN
+       ========================================================= -->
+  <section id="results-screen" class="screen">
+    <header class="pv-topbar">
+      <div class="pv-topbar-left">
+        <span class="pv-logo-badge">CCAR-F</span>
+        <span class="pv-exam-title">Official-Style Score Report</span>
+      </div>
+      <div class="pv-topbar-right">
+        <button id="retake-btn" type="button" class="pv-top-btn">↻ Retake Mock Exam</button>
+      </div>
+    </header>
+
+    <main class="results-container">
+      <div class="score-hero-card">
+        <div class="score-hero-left">
+          <span id="result-badge" class="result-badge pass">PASS</span>
+          <div class="scaled-score-wrap">
+            <span id="scaled-score" class="scaled-score">820</span>
+            <span class="scaled-max">/ 1000</span>
+          </div>
+          <p class="passing-note">Passing Score: 720 · Raw Score: <strong id="raw-score">16 / 20</strong> (<span id="pct-score">80%</span>) · Time Taken: <strong id="time-taken">14:22</strong></p>
+        </div>
+
+        <div class="domain-breakdown">
+          <h3>Performance by Domain</h3>
+          <div id="domain-bars" class="domain-bars"></div>
+        </div>
+      </div>
+
+      <div class="explanations-card">
+        <div class="explanations-header">
+          <h2>Question-by-Question Review</h2>
+          <div class="review-filter-group">
+            <button type="button" class="btn btn-sm btn-outline active" data-efilter="all">All (20)</button>
+            <button type="button" class="btn btn-sm btn-outline" data-efilter="incorrect">Incorrect Only</button>
+            <button type="button" class="btn btn-sm btn-outline" data-efilter="flagged">Flagged</button>
+          </div>
+        </div>
+        <div id="explanations-list" class="explanations-list"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       SCRATCHPAD MODAL (Pearson VUE Whiteboard equivalent)
+       ========================================================= -->
+  <div id="scratchpad-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scratchpad-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="scratchpad-title">Exam Scratchpad</h3>
+        <button id="close-scratchpad-btn" type="button" class="modal-close">✕</button>
+      </div>
+      <textarea id="scratchpad-text" rows="10" placeholder="Jot down architectural notes, elimination reasoning, or token calculations here..."></textarea>
+      <div class="modal-footer">
+        <button id="clear-scratchpad-btn" type="button" class="btn btn-sm btn-outline">Clear</button>
+        <button id="done-scratchpad-btn" type="button" class="btn btn-sm btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/exam.js?v=1"></script>
+</body>
+
+</html>

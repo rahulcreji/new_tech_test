@@ -159,7 +159,12 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let reqPath = url.pathname === "/" ? "/index.html" : url.pathname;
+  let reqPath =
+    url.pathname === "/"
+      ? "/index.html"
+      : url.pathname === "/exam"
+        ? "/exam.html"
+        : url.pathname;
   const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, "");
   const filePath = path.join(PUBLIC_DIR, safePath);
 
